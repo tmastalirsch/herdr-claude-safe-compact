@@ -1,0 +1,10 @@
+# Copy to: $(herdr plugin config-dir tlv.claude-safe-compact)/config
+# Takes effect on the next tick, no restart needed.
+
+SC_THRESHOLD=80          # usable context % at which to compact, once a handoff exists
+SC_HARD_THRESHOLD=96     # usable context % at which to compact even without one
+SC_HANDOFF_MAX_AGE=3600  # a handoff older than this many seconds does not count
+SC_INTERVAL=15           # seconds between ticks
+SC_STALE=180             # ignore context metrics older than this (session may be gone)
+SC_EXCLUDE_PANES=""      # e.g. "w1:p2 w3:p1"
+SC_DRY_RUN=0             # 1 = decide and log, send nothing

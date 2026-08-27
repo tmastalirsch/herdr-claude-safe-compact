@@ -1,0 +1,15 @@
+id = "tlv.claude-safe-compact"
+name = "Claude Safe Compact"
+version = "0.1.0"
+min_herdr_version = "0.8.2"
+description = "Compacts idle Claude panes — but only once a handoff is on disk, or once auto-compaction is imminent anyway"
+platforms = ["macos", "linux"]
+
+[[startup]]
+command = ["bash", "safe-compact.sh"]
+
+[[actions]]
+id = "check"
+title = "Safe Compact: dry run"
+contexts = ["workspace"]
+command = ["bash", "dry-run.sh"]

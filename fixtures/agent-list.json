@@ -1,0 +1,9 @@
+{"id":"cli:agent:list","result":{"type":"agent_list","agents":[
+{"agent":"claude","agent_session":{"kind":"id","value":"sid-a"},"agent_status":"idle","pane_id":"w1:p1","terminal_title_stripped":"ready with handoff"},
+{"agent":"claude","agent_session":{"kind":"id","value":"sid-b"},"agent_status":"working","pane_id":"w1:p2","terminal_title_stripped":"busy with handoff"},
+{"agent":"claude","agent_session":{"kind":"id","value":"sid-c"},"agent_status":"idle","pane_id":"w2:p1","terminal_title_stripped":"idle no handoff"},
+{"agent":"claude","agent_session":{"kind":"id","value":"sid-d"},"agent_status":"idle","pane_id":"w2:p2","terminal_title_stripped":"desperate no handoff"},
+{"agent":"claude","agent_session":{"kind":"id","value":"sid-e"},"agent_status":"idle","pane_id":"w3:p1","terminal_title_stripped":"stale metrics"},
+{"agent":"claude","agent_session":{"kind":"id","value":"sid-f"},"agent_status":"idle","pane_id":"w3:p2","terminal_title_stripped":"low usage"},
+{"agent":"codex","agent_session":{"kind":"id","value":"sid-x"},"agent_status":"idle","pane_id":"w9:p1","terminal_title_stripped":"not claude"}
+]}}
