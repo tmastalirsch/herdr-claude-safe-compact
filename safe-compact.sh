@@ -30,9 +30,13 @@ log() { printf '%s %s\n' "$(date '+%H:%M:%S')" "$*"; }
 # Newest agent-written handoff for a project directory, as an age in seconds.
 # Empty when there is none. The epoch lives in the file name.
 handoff_age() {
-  local proj="$1" now="$2" dir newest=""
-  [[ -n "$proj" ]] || return 0
-  dir="$HANDOFFS/$(slug_for "$proj")"
+  local proj="$1" now="$2" sid="$3" dir newest="" slug=""
+  # The status line reports the git root; the handoff hooks see the actual cwd.
+  # In a git worktree those differ, so the pointer the handoff plugin writes per
+  # session wins over deriving the directory from the path.
+  [[ -n "$sid" && -f "$HANDOFFS/.by-session/$sid" ]] && slug="$(cat "$HANDOFFS/.by-session/$sid" 2>/dev/null)"
+  [[ -n "$slug" ]] || { [[ -n "$proj" ]] || return 0; slug="$(slug_for "$proj")"; }
+  dir="$HANDOFFS/$slug"
   [[ -d "$dir" ]] || return 0
   local f
   for f in "$dir"/[0-9]*-agent-*.md; do
@@ -84,7 +88,7 @@ print(d.get("usable", ""), d.get("ts", 0), d.get("dir", ""))' "$sf" 2>/dev/null)
 
     local marker="$STATE/sent-$sid" m=0
     [[ -f "$marker" ]] && m=1
-    local age; age="$(handoff_age "$proj" "$now")"
+    local age; age="$(handoff_age "$proj" "$now" "$sid")"
     local verdict
     verdict="$(decide "$usable" "$THRESHOLD" "$HARD_THRESHOLD" "$status" "$age" "$HANDOFF_MAX_AGE" "$m")"
     log "$pane $verdict (usable=${usable}% status=$status handoff=${age:-none})"
@@ -102,6 +106,20 @@ print(d.get("usable", ""), d.get("ts", 0), d.get("dir", ""))' "$sf" 2>/dev/null)
 
 load_conf
 if [[ "${1:-}" == "--once" ]]; then tick; exit 0; fi
+
+# Single instance. A hand-started loop and the herdr startup hook must not both
+# run — two loops would each send /compact for the same fill.
+# Fixed path on purpose: herdr may hand the startup hook a different
+# HERDR_PLUGIN_STATE_DIR than a hand-started loop uses, and a lock the two
+# instances cannot both see is no lock at all.
+LOCK="$HOME/.local/state/claude-safe-compact/safe-compact.pid"
+mkdir -p "$(dirname "$LOCK")" 2>/dev/null
+if [[ -f "$LOCK" ]] && kill -0 "$(cat "$LOCK" 2>/dev/null)" 2>/dev/null; then
+  printf 'safe-compact already running (pid %s)\n' "$(cat "$LOCK")" >&2
+  exit 0
+fi
+printf '%s' "$$" > "$LOCK"
+trap 'rm -f "$LOCK"' EXIT
 
 LOGFILE="$STATE/safe-compact.log"
 log "started (pid $$)" >> "$LOGFILE"

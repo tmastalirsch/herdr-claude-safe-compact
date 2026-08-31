@@ -78,5 +78,24 @@ t "herdr unreachable exits 0" "0" \
 t "garbage agent list exits 0" "0" \
   "$(SC_AGENT_LIST_CMD='echo broken' bash safe-compact.sh --once >/dev/null 2>&1; echo $?)"
 
+echo "── the session pointer wins over the project dir"
+# The status line reports the git root, the handoff hooks see the worktree. Without
+# the pointer safe-compact looks in a directory that will never hold a note.
+: > "$TMP/sent.log"; rm -f "$HERDR_PLUGIN_STATE_DIR"/sent-*
+for q in a b c d f; do meter "sid-$q" 20 10 /proj/quiet; done   # only sid-e is in range
+meter sid-e 85 10 /proj/git-root                                # metric says git root...
+handoff /proj/git-root/.worktrees/feature 60                    # ...note lives in the worktree
+mkdir -p "$HANDOFF_DIR/.by-session"
+bash -c "source $ROOT/lib/decide.sh; slug_for '/proj/git-root/.worktrees/feature'" \
+  > "$HANDOFF_DIR/.by-session/sid-e"
+bash safe-compact.sh --once >/dev/null 2>&1
+t "pointer finds the note the path would miss" "w3:p1 /compact" "$(cat "$TMP/sent.log" 2>/dev/null)"
+
+echo "── without the pointer the same setup finds nothing"
+: > "$TMP/sent.log"; rm -f "$HERDR_PLUGIN_STATE_DIR"/sent-* "$HANDOFF_DIR/.by-session/sid-e"
+log5="$(bash safe-compact.sh --once 2>&1)"
+t "no pointer, no note" "" "$(cat "$TMP/sent.log" 2>/dev/null)"
+has "and it says so" "w3:p1 wait-handoff" "$log5"
+
 if (( fail )); then echo; echo "FAILED"; else echo; echo "all tests green"; fi
 exit $fail
